@@ -1,0 +1,8 @@
+# Pinned dependencies — the versions the clean-environment run
+# below was verified with.
+cryptography==51.0.1
+jwcrypto==1.6.3
+pydantic==2.14.4
+sd-jwt==0.10.4
+jsonschema==4.26.0
+rfc3339-validator==0.1.4

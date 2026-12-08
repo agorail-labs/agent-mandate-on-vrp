@@ -1,0 +1,276 @@
+PASS valid against OBDomesticVRPConsentRequest: case 1 request
+PASS case 1: consent created with status AWAU
+PASS case 1: authorised consent has status AUTH
+PASS valid against OBDomesticVRPConsentResponse: case 1 consent
+PASS valid against OBDomesticVRPRequest: case 1 payment request
+PASS case 1: payment recorded with status RCVD
+PASS valid against OBDomesticVRPResponse: case 1 payment
+PASS case 1: correspondence established (a-f all established)
+PASS valid against OBDomesticVRPConsentResponse: case 2 consent
+PASS valid against OBDomesticVRPResponse: case 2 payment
+PASS case 2: bank records byte-identical across histories
+PASS case 2: the two mandates differ
+PASS case 3: contradicted (a and b: the chain belongs to another mandate; the consent commits to another)
+PASS valid against OBDomesticVRPConsentResponse: case 4 altered consent (still schema-valid)
+PASS case 4: not established (signature invalid)
+PASS case 5: not established (signature absent)
+PASS case 6: consent request rejected
+PASS case 6: rejection carries the standard's requirement
+PASS valid against OBDomesticVRPResponse: case 7 payment
+PASS case 7: contradicted (a: the chain belongs to another issued mandate)
+PASS valid against OBDomesticVRPResponse: case 8 payment
+PASS case 8: contradicted (d: closed mandate outside the open mandate's amount range)
+PASS valid against OBDomesticVRPResponse: case 9 payment
+PASS case 9: contradicted (d: bank-recorded amount differs)
+PASS valid against OBDomesticVRPResponse: case 10 payment
+PASS case 10: contradicted (d: currency differs)
+PASS case 11: not established overall; (c) and (d) established, (b), (e) and (f) not established
+PASS valid against OBDomesticVRPConsentResponse: case 12 consent
+PASS case 12: not established (b: no link element)
+PASS case 13: the presentation differs from the issued token
+PASS case 13: identity digest is the same (same mandate)
+PASS case 13: correspondence established — the same mandate in another presentation
+PASS case 14: identical terms, different identity digest
+PASS case 14: contradicted (a different mandate)
+PASS valid against OBDomesticVRPResponse: case 15 payment
+PASS case 15: contradicted (d: creation time outside the mandate's window)
+PASS case 16: bank rejects malformed link (digest-wrong-type) without an exception
+PASS case 16: bank rejects malformed link (digest-short) without an exception
+PASS case 16: bank rejects malformed link (element-null) without an exception
+PASS case 16: bank rejects malformed link (extra-field) without an exception
+PASS case 16: checker returns a result on a malformed link without raising
+PASS case 17: a signature declaring RS256 is header-rejected
+PASS case 17: RS256 header -> not established
+PASS case 17: an unknown critical parameter is header-rejected
+PASS case 17: unknown crit -> not established
+PASS valid against OBDomesticVRPResponse: case 18 payment (RJCT)
+PASS case 18: contradicted — the bank recorded the instruction as rejected
+PASS case 19: not established (the record is not valid against the schema — the status is outside its list)
+PASS case 20: not established — ambiguous record
+PASS case 21: not established — record not valid against the published schema
+PASS case 22: both tokens absent -> not established, no exception
+PASS case 22: a body that is not bytes -> not established, no exception
+PASS valid against OBDomesticVRPConsentResponse: case 23 consent (CANC)
+PASS case 23: (b) established but (f) not established — the cancelled consent's status time (11:00) is after the payment
+PASS valid against OBDomesticVRPResponse: case 24 payment
+PASS case 24: contradicted — (e) contradicted (creditor differs), (d) established
+PASS valid against OBDomesticVRPResponse: case 25 payment
+PASS case 25: contradicted — (e) contradicted (over the consent cap), (d) established
+PASS valid against OBDomesticVRPResponse: case 26 payment
+PASS case 26: contradicted — (e) contradicted (payment before consent)
+PASS case 27: correspondence established — (e) established, creditor not named in the consent
+PASS case 28: contradicted — (d) contradicted on the SDK's payee violation
+PASS case 29: contradicted — (e) contradicted (Initiation creditor differs)
+PASS case 30: contradicted — (e) contradicted (Initiation debtor differs)
+PASS case 31: contradicted — (e) contradicted (same account, different scheme name)
+PASS case 32: contradicted — (e) contradicted (Initiation omits the creditor)
+PASS case 33: not established — record not in the expected encoding
+PASS valid against OBDomesticVRPConsentResponse: case 34 consent
+PASS case 34: not established — (f): the consent's status changed after the payment; (a)-(e) established
+PASS valid against OBDomesticVRPResponse: case 35 payment
+PASS case 35: contradicted — (e) contradicted (Risk differs)
+PASS valid against OBDomesticVRPConsentResponse: case 36 consent
+PASS case 36: contradicted — (e) contradicted (single payment over the periodic limit), (d) established
+PASS valid against OBDomesticVRPConsentResponse: status-variant consent (CANC)
+PASS case 37: contradicted — (f) contradicted, cancelled before the payment, naming CANC; (a)-(e) established
+PASS valid against OBDomesticVRPConsentResponse: status-variant consent (CANC)
+PASS case 38: not established — (f): cancelled after the payment
+PASS valid against OBDomesticVRPConsentResponse: status-variant consent (EXPD)
+PASS case 39: contradicted — (f) contradicted, expired before the payment, naming EXPD
+PASS valid against OBDomesticVRPConsentResponse: status-variant consent (AUTH)
+PASS case 40: correspondence established — authorised, status updated at the same instant as the payment
+PASS valid against OBDomesticVRPResponse: case 41 payment
+PASS case 41: not established — (f): the payment was created before the consent was authorised; (a)-(e) established
+PASS valid against OBDomesticVRPResponse: case 42 payment
+PASS case 42: not established — (d): the payee constraint is not disclosed
+PASS valid against OBDomesticVRPResponse: case 43 payment
+PASS case 43: correspondence established — fractional seconds parse as the same instant
+PASS valid against OBDomesticVRPResponse: case 44 payment
+PASS case 44: correspondence established — the offset form is the same instant in UTC
+PASS valid against OBDomesticVRPResponse: case 45 payment
+PASS case 45: not established — (d): both records in EUR, outside the example's scope
+PASS valid against OBDomesticVRPResponse: case 46 payment
+PASS case 46: not established — (d): a zero amount
+PASS case 47: not established — a duplicate key in the protected header is header-rejected
+PASS test: a changed byte in a signed body fails verification
+PASS test: consent response missing ConsentId is rejected
+PASS test: payment response missing Instruction is rejected
+PASS field sensitivity: the consent enumeration is complete
+PASS field sensitivity: consent Data.ConsentId -> changes
+PASS field sensitivity: consent Data.ControlParameters.MaximumIndividualAmount.Amount -> changes
+PASS field sensitivity: consent Data.ControlParameters.MaximumIndividualAmount.Currency -> changes
+PASS field sensitivity: consent Data.ControlParameters.PSUAuthenticationMethods -> no change
+PASS field sensitivity: consent Data.ControlParameters.PSUInteractionTypes -> no change
+PASS field sensitivity: consent Data.ControlParameters.PeriodicLimits[0].Amount -> changes
+PASS field sensitivity: consent Data.ControlParameters.PeriodicLimits[0].Currency -> changes
+PASS field sensitivity: consent Data.ControlParameters.PeriodicLimits[0].PeriodAlignment -> no change
+PASS field sensitivity: consent Data.ControlParameters.PeriodicLimits[0].PeriodType -> no change
+PASS field sensitivity: consent Data.ControlParameters.SupplementaryData.AgentMandate.Digest -> changes
+PASS field sensitivity: consent Data.ControlParameters.SupplementaryData.AgentMandate.DigestAlgorithm -> changes
+PASS field sensitivity: consent Data.ControlParameters.SupplementaryData.AgentMandate.Format -> changes
+PASS field sensitivity: consent Data.ControlParameters.VRPType -> no change
+PASS field sensitivity: consent Data.ControlParameters.ValidFromDateTime -> changes
+PASS field sensitivity: consent Data.ControlParameters.ValidToDateTime -> changes
+PASS field sensitivity: consent Data.CreationDateTime -> changes
+PASS field sensitivity: consent Data.DebtorAccount.Identification -> changes
+PASS field sensitivity: consent Data.DebtorAccount.Name -> changes
+PASS field sensitivity: consent Data.DebtorAccount.SchemeName -> changes
+PASS field sensitivity: consent Data.Initiation.CreditorAccount.Identification -> changes
+PASS field sensitivity: consent Data.Initiation.CreditorAccount.Name -> changes
+PASS field sensitivity: consent Data.Initiation.CreditorAccount.SchemeName -> changes
+PASS field sensitivity: consent Data.Initiation.DebtorAccount.Identification -> changes
+PASS field sensitivity: consent Data.Initiation.DebtorAccount.Name -> changes
+PASS field sensitivity: consent Data.Initiation.DebtorAccount.SchemeName -> changes
+PASS field sensitivity: consent Data.Initiation.RemittanceInformation.Unstructured -> changes
+PASS field sensitivity: consent Data.ReadRefundAccount -> no change
+PASS field sensitivity: consent Data.Status -> changes
+PASS field sensitivity: consent Data.StatusUpdateDateTime -> changes
+PASS field sensitivity: consent Links.Self -> no change
+PASS field sensitivity: consent Risk.PaymentContextCode -> changes
+PASS field sensitivity: the payment enumeration is complete
+PASS field sensitivity: payment Data.ConsentId -> changes
+PASS field sensitivity: payment Data.CreationDateTime -> changes
+PASS field sensitivity: payment Data.DebtorAccount.Identification -> changes
+PASS field sensitivity: payment Data.DebtorAccount.Name -> changes
+PASS field sensitivity: payment Data.DebtorAccount.SchemeName -> changes
+PASS field sensitivity: payment Data.DomesticVRPId -> no change
+PASS field sensitivity: payment Data.Initiation.CreditorAccount.Identification -> changes
+PASS field sensitivity: payment Data.Initiation.CreditorAccount.Name -> changes
+PASS field sensitivity: payment Data.Initiation.CreditorAccount.SchemeName -> changes
+PASS field sensitivity: payment Data.Initiation.DebtorAccount.Identification -> changes
+PASS field sensitivity: payment Data.Initiation.DebtorAccount.Name -> changes
+PASS field sensitivity: payment Data.Initiation.DebtorAccount.SchemeName -> changes
+PASS field sensitivity: payment Data.Initiation.RemittanceInformation.Unstructured -> changes
+PASS field sensitivity: payment Data.Instruction.CreditorAccount.Identification -> changes
+PASS field sensitivity: payment Data.Instruction.CreditorAccount.Name -> changes
+PASS field sensitivity: payment Data.Instruction.CreditorAccount.SchemeName -> changes
+PASS field sensitivity: payment Data.Instruction.EndToEndIdentification -> no change
+PASS field sensitivity: payment Data.Instruction.InstructedAmount.Amount -> changes
+PASS field sensitivity: payment Data.Instruction.InstructedAmount.Currency -> changes
+PASS field sensitivity: payment Data.Instruction.InstructionIdentification -> no change
+PASS field sensitivity: payment Data.Instruction.RemittanceInformation.Unstructured -> no change
+PASS field sensitivity: payment Data.Instruction.SupplementaryData.AgentPaymentMandate.Digest -> changes
+PASS field sensitivity: payment Data.Instruction.SupplementaryData.AgentPaymentMandate.DigestAlgorithm -> changes
+PASS field sensitivity: payment Data.Instruction.SupplementaryData.AgentPaymentMandate.Format -> changes
+PASS field sensitivity: payment Data.Status -> changes
+PASS field sensitivity: payment Data.StatusUpdateDateTime -> no change
+PASS field sensitivity: payment Links.Self -> no change
+PASS field sensitivity: payment Risk.PaymentContextCode -> changes
+PASS no private key material under build/
+PASS adv: payment recorded RJCT -> contradicted, (d) contradicted, with the reason
+PASS adv: payment status 'PAID' -> not established
+PASS adv: amount key twice -> not established: ambiguous record
+PASS adv: amount '4e1' -> not established: record not valid against the published schema
+PASS adv: both tokens absent -> not established, no exception
+PASS adv: a body that is not bytes -> not established, no exception
+PASS adv: cancelled consent, status updated after the payment -> (b) established, (f) not established, overall not established
+PASS adv: bank record 75.00 against a 40.00 mandate -> contradicted
+PASS adv: consent signature absent -> not established
+PASS adv: consent bytes altered -> not established
+PASS adv: payment bytes altered -> not established
+PASS adv: bank record in EUR -> contradicted
+PASS adv: payment outside the date window -> contradicted
+PASS adv: reissued mandate, identical terms -> contradicted
+PASS adv: same mandate, different presentation -> correspondence established
+PASS adv: chain made by an unnamed key -> not established, (a) not established (the chain cannot be verified)
+PASS adv: a different bank public key -> not established
+PASS adv: header claiming alg none -> header-rejected, not established
+PASS adv: header with an extra critical parameter -> header-rejected, not established
+PASS adv: link element null -> checker returns without raising, never correspondence established
+PASS adv: link element a string -> checker returns without raising, never correspondence established
+PASS adv: link element short digest -> checker returns without raising, never correspondence established
+PASS adv: link element extra field -> checker returns without raising, never correspondence established
+PASS adv: creditor differs from the consent's -> contradicted, (e) contradicted
+PASS adv: 150.00 under a 100.00 cap, mandate allows -> contradicted, (e) contradicted, (d) established
+PASS adv: payment created before the consent -> contradicted, (e) contradicted
+PASS adv: consent names no creditor -> (e) established with the note, correspondence established
+PASS adv: bank amount '40' -> correspondence established
+PASS adv: bank amount '40.0' -> correspondence established
+PASS adv: bank amount '40.000' -> correspondence established
+PASS adv: bank amount '40.001' -> contradicted
+PASS adv: bank amount '-40.00' -> not established: record not valid against the published schema (deviation, recorded)
+PASS adv: payee not in the open mandate's allowed list -> contradicted, (d) contradicted on the SDK violation
+PASS adv: Initiation creditor differs -> contradicted, (e) contradicted
+PASS adv: Initiation debtor differs -> contradicted, (e) contradicted
+PASS adv: same account, different scheme name -> contradicted, (e) contradicted
+PASS adv: Initiation omits the creditor -> contradicted, (e) contradicted
+PASS adv: status changed after the payment -> (f) not established, overall not established, (a)-(e) established
+PASS adv: Risk differs -> contradicted, (e) contradicted
+PASS adv: single payment over the periodic limit -> contradicted, (e) contradicted, (d) established
+PASS adv: cancelled, updated before the payment -> contradicted, (f) contradicted naming CANC
+PASS adv: cancelled, updated after the payment -> not established
+PASS adv: expired, updated before the payment -> contradicted, (f) contradicted naming EXPD
+PASS adv: authorised, updated at the payment instant -> correspondence established
+PASS adv: payment created before authorisation -> not established
+PASS adv: byte-order mark -> not established: record not in the expected encoding
+PASS adv: authorised snapshot signed before the payment -> (f) not established: the consent record predates the payment
+PASS adv: status update earlier than creation -> (f) not established: inconsistent record
+PASS adv: payee withheld from the chain -> (d) not established: the payee constraint is not disclosed
+PASS adv: invalid payment signature, amount matching -> not established
+PASS adv: fractional-seconds creation time -> correspondence established
+PASS adv: the same instant with an offset -> correspondence established
+PASS adv: non-GBP pair -> not established: outside the example's scope
+PASS adv: zero amount -> not established
+PASS adv: duplicate key in the protected header -> header-rejected, not established
+adversarial: 55/55 assertions passed
+adversarial RESULT: all expected results asserted and matched
+PASS adversarial suite passes
+PASS no file exists under vendor/.logs
+PASS the package contains no compiled file
+
+case | expected | derived | a b c d e f
+1 | correspondence established | correspondence established | E E E E E E
+2 | not distinguished | (construction) | -
+3 | contradicted | contradicted | C C E E E E
+4 | not established | not established | E N E E N N
+5 | not established | not established | E N E E N N
+6 | rejected | (construction) | -
+7 | contradicted | contradicted | C E E E E E
+8 | contradicted | contradicted | E E E C E E
+9 | contradicted | contradicted | E E E C E E
+10 | contradicted | contradicted | E E E C C E
+11 | not established | not established | E N E E N N
+12 | not established | not established | E N E E E E
+13 | correspondence established (same mandate) | correspondence established | E E E E E E
+14 | contradicted | contradicted | C C E E E E
+15 | contradicted | contradicted | E E E C E N
+16 | rejected (no exception) | (construction) | -
+17 | not established (header rejected) | not established | E N E E N N
+18 | contradicted (recorded rejected) | contradicted | E E E C E E
+19 | not established (unknown status) | not established | E N N N N N
+20 | not established (ambiguous record) | not established | E N N N N N
+21 | not established (schema) | not established | E N N N N N
+22 | not established (inputs) | not established | N N N N N N
+23 | not established (cancelled after) | not established | E E E E E N
+24 | contradicted ((e): creditor) | contradicted | E E E E C E
+25 | contradicted ((e): amount cap) | contradicted | E E E E C E
+26 | contradicted ((e): time) | contradicted | E E E E C N
+27 | correspondence established (no creditor) | correspondence established | E E E E E E
+28 | contradicted ((d): SDK payee) | contradicted | E E E C E E
+29 | contradicted ((e): init. creditor) | contradicted | E E E E C E
+30 | contradicted ((e): init. debtor) | contradicted | E E E E C E
+31 | contradicted ((e): scheme name) | contradicted | E E E E C E
+32 | contradicted ((e): init. omission) | contradicted | E E E E C E
+33 | not established (byte-order mark) | not established | N N N N N N
+34 | not established (status changed later) | not established | E E E E E N
+35 | contradicted ((e): Risk) | contradicted | E E E E C E
+36 | contradicted ((e): periodic limit) | contradicted | E E E E C E
+37 | contradicted (cancelled before) | contradicted | E E E E E C
+38 | not established (cancelled after) | not established | E E E E E N
+39 | contradicted (expired before) | contradicted | E E E E E C
+40 | correspondence established (same instant) | correspondence established | E E E E E E
+41 | not established (pre-authorisation) | not established | E E E E E N
+42 | not established ((d): payee withheld) | not established | E E E N E E
+43 | correspondence established (fractional) | correspondence established | E E E E E E
+44 | correspondence established (offset) | correspondence established | E E E E E E
+45 | not established ((d): non-GBP pair) | not established | E E E N E E
+46 | not established ((d): zero amount) | not established | E E E N E E
+47 | not established (duplicate header key) | not established | E N E E N N
+
+payee correspondence (every case): not established: no authenticated mapping
+budget (every case): single-payment feasibility is evaluated assuming no prior spend; actual cumulative compliance is not established without the complete payment history
+periodic limits (every case): single-payment feasibility is evaluated assuming no prior spend; actual cumulative compliance is not established without the complete payment history
+
+31 VRP records validated against the published schemas (date-time format checking on)
+162/162 assertions passed
+RESULT: all expected results asserted and matched

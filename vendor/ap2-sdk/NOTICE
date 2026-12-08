@@ -1,0 +1,18 @@
+AP2 Python SDK — third-party material
+======================================
+
+The directory vendor/ap2-sdk/ contains the Python SDK from the
+AP2 project:
+
+- Source: https://github.com/google-agentic-commerce/AP2
+  (directory code/sdk/python)
+- Commit: e1ea56d
+- Licence: Apache License 2.0 — the licence text is in
+  vendor/ap2-sdk/LICENSE, copied from the repository root at the
+  same commit.
+- Modifications: none. The SDK is included unmodified (Python
+  bytecode caches and a runtime log directory produced by local
+  test runs are not part of the source and are excluded).
+
+This notice is attribution only; the destination-binding
+fixture's own code is under the repository's LICENSE.
