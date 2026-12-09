@@ -811,3 +811,108 @@ the overall result is not established. Plus, by name: both
 records authenticated and naming different consents → (c)
 contradicted; both records authenticated, consent
 authorised, times in order → (f) established.
+
+## Addendum for version 0.3.2 — written first
+
+A patch release. It fixes the protected-header validation in
+`verify_bank_signature`, which 0.3.1 performed with operations
+that can raise and with an integer test that admits booleans,
+although the README says the checker never raises.
+
+Measured on the published 0.3.1, before this addendum (probe
+run; every mutated header re-signed with the bank key, so the
+signature itself is valid for the header as presented and
+acceptance means the header validation passed it):
+
+- `crit` = 1 → **TypeError** raised out of
+  `verify_bank_signature` (`'int' object is not iterable`),
+  and out of `check_link` itself.
+- `crit` = true → **TypeError** (`'bool' object is not
+  iterable`).
+- `crit` = [1, "b64"] → **TypeError** (`'<' not supported
+  between instances of 'str' and 'int'`).
+- `crit` = [null, "b64"] → **TypeError** (`'<' not supported
+  between instances of 'str' and 'NoneType'`).
+- `crit` = a JSON object with the two expected names as keys
+  → accepted, signature state `ok` (the old code compared
+  `sorted(crit)`, and sorting an object compares its keys).
+- The signing-time claim on the payment signature = true,
+  false, -1 or 10\*\*30 → each accepted, state `ok` (the old
+  code tested `isinstance(claim, int)`, which booleans pass,
+  and applied no range check). On the consent signature,
+  true and false were likewise accepted: booleans were
+  treated as integers anywhere.
+
+Expected in 0.3.2:
+
+1. The protected header is validated explicitly, before any
+   use of its members and before the signature is checked,
+   for both the consent and the payment signature. The
+   header must be a JSON object in which: `alg` is the
+   string "PS256"; `kid` is the string for the known key;
+   `b64` is the boolean false; `crit` is a JSON array of
+   exactly two strings, the `b64` parameter name and the
+   signing-time claim name
+   (`http://openbanking.org.uk/iat`), each once; the
+   signing-time claim is an integer that is not a boolean,
+   not negative, and not later than 9999-12-31T23:59:59Z
+   (epoch 253402300799); `typ`, if present, is the string
+   "JOSE"; and no other member is present. Anything else is
+   `header-rejected`. Every test in the validation is total
+   over JSON values: no operation in it can raise.
+2. No exception escapes `check_link`. If one occurs
+   anywhere inside, every proposition is not established
+   with the reason `checker-error` and the exception's
+   type. A meta-test asserts that the reason `checker-error`
+   appears in no main case and no adversarial test, so any
+   use of the catch-all fails the suite.
+3. New adversarial tests, each asserted, for the consent
+   signature and for the payment signature in turn. For
+   each header member (`alg`, `kid`, `b64`, `crit`, the
+   signing-time claim, `typ`), each of these values is
+   substituted into the genuine case-1 header, keeping the
+   genuine signature part: null, true, false, 0, 1, -1,
+   1.5, 10\*\*30, "", "x", [], [1], [null, "b64"], {}; and
+   for `crit` also an object with the two expected names as
+   keys. That is 85 substitutions per signature, 170 in
+   total. Expected each time: no exception; the signature
+   state is `header-rejected` (the validation rejects the
+   header before the signature is checked) or `invalid`
+   (the substituted signing-time claim 0 or 1 satisfies the
+   header rule but is not the value that was signed, so the
+   signature does not verify); every proposition that reads
+   that record is not established; the overall result is
+   not established.
+   Excluded from that expectation, as substitutions that
+   are in fact the valid value — identical to the genuine
+   case-1 header, determined from the actual headers
+   (consent and payment alike: `alg` "PS256", `kid`
+   "bank-sim-key-1", `b64` false, `crit`
+   ["b64", "http://openbanking.org.uk/iat"], the
+   signing-time claim an epoch integer, `typ` "JOSE") —
+   exactly one per signature: **`b64` = false**, which
+   reproduces the genuine header exactly. For it the
+   expectation is instead that the run behaves exactly as
+   unmodified case 1 for that signature: state `ok` and
+   correspondence established. No other substituted value
+   equals its genuine value.
+   Also, for each signature in turn: a protected header
+   that is a JSON array, a string, a number and null
+   (state `header-rejected`); a protected header that is
+   not JSON, and one that is not valid base64url (state
+   `invalid`); a signature string with no separator and
+   with two separators (state `invalid`); and a signature
+   that is an integer, a list and bytes (state `invalid`
+   from `verify_bank_signature` directly; through
+   `check_link` the input gate answers, all propositions
+   not established, no exception). Eleven malformed items
+   per signature, 22 in total. Expected each time: no
+   exception, every proposition that reads that record not
+   established, the overall result not established.
+4. No existing case or test changes its result. The full
+   run output of unmodified 0.3.1 (162/162 main assertions,
+   73/73 adversarial, 31 records validated, exit 0) is the
+   baseline; the 0.3.2 run must reproduce every baseline
+   assertion line and every per-case proposition row
+   unchanged, with only the new assertions and the counts
+   they move added.

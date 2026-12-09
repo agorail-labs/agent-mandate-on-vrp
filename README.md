@@ -11,7 +11,7 @@ interoperability profile, propose changes to either standard,
 establish regulatory compliance, or demonstrate support by any
 deployed bank.
 
-Version 0.3.1, 9 December 2026. Arjun Garg.
+Version 0.3.2, 9 December 2026. Arjun Garg.
 
 **What the overall result means.** The checker shows that the
 presented artifacts correspond to one another. It does not show
@@ -144,7 +144,11 @@ records, and not evidence about the agent's mandate.
 
 The checker applies its gates in a fixed order. Inputs of the
 wrong type (a token that is not a string, a body that is not
-bytes) give "not established" and never raise. A signed body
+bytes) give "not established" and never raise. If an
+unexpected exception occurs anywhere inside the checker,
+every proposition is reported not established with the reason
+"checker-error" and the exception's type; a meta-test in the
+run asserts that this reason appears in no case. A signed body
 that begins with a byte-order mark gives "not established:
 record not in the expected encoding". The authenticated bytes
 are parsed with a parser that refuses an object containing
@@ -236,16 +240,28 @@ returns it unchanged.
 - **The bank's signatures** are simulated detached PS256
   signatures illustrating body integrity, not a complete
   implementation of the UK Open Banking message-signing profile.
-  Verification validates the protected header: the algorithm must
-  be PS256, the key identifier known, the unencoded-payload
-  parameter (`b64`) present and marked critical, and the
-  profile's signing-time claim
-  (`http://openbanking.org.uk/iat`) present and listed as
-  critical — the signing-time claim is implemented in simulated
-  form, and the profile's other claims are not: `iss` and `tan`,
-  the Trust Anchor key lookup and the issuer checks that go
-  with them. The protected header is decoded strictly and
-  parsed with the same duplicate-key refusal as the bodies.
+  Verification validates the protected header explicitly,
+  before any use of its members and before the signature is
+  checked. The header must be a JSON object in which:
+
+  - `alg` is the string "PS256";
+  - `kid` is the string for the known key;
+  - `b64` is the boolean false;
+  - `crit` is a JSON array of exactly two strings, "b64" and
+    the profile's signing-time claim
+    (`http://openbanking.org.uk/iat`), each once;
+  - the signing-time claim is an integer that is not a
+    boolean, not negative, and not later than
+    9999-12-31T23:59:59Z;
+  - `typ`, if present, is the string "JOSE";
+  - and no other member is present.
+
+  Anything else is header-rejected. The signing-time claim
+  is implemented in simulated form, and the profile's other
+  claims are not: `iss` and `tan`, the Trust Anchor key
+  lookup and the issuer checks that go with them. The
+  protected header is decoded strictly and parsed with the
+  same duplicate-key refusal as the bodies.
 - **Time.** All date-times in the records are read by one
   parser accepting any valid RFC 3339 form, normalised to UTC;
   the mandate's date-only execution window is evaluated in UTC.
@@ -267,7 +283,7 @@ any mismatch. Cases 1–8 are the original set, corrected to this
 checker; 9–17 were added at review; 18–23 in 0.2.1; 24–27 in
 0.2.2; 28–33 in 0.2.3; 34–36 in 0.2.4; 37–41 in 0.2.5; 42–47 in
 0.3.0. The main command also runs an adversarial suite
-(`tests/adversarial.py`, 73 further assertions) covering the
+(`tests/adversarial.py`, 272 further assertions) covering the
 same ground from independently built fixtures, including amount
 spellings ("40", "40.0", "40.000" correspondence established;
 "40.001" contradicted), a chain made by a key the mandate does
@@ -279,7 +295,18 @@ key. The 0.3.1 additions assert the authentication guards
 (docs/DEPENDENCIES.md): for every proposition, each record it
 depends on with its signature removed, or its body altered in
 a field the proposition reads with the old signature kept,
-leaves that proposition not established.
+leaves that proposition not established. The 0.3.2 additions
+substitute each member of the genuine signature header, for
+both records, with null, true, false, 0, 1, -1, 1.5, 10**30,
+"", "x", [], [1], [null, "b64"] and {} — plus, for `crit`, an
+object with the two expected names as keys — 170 substitutions
+in all, the one substituted value that is in fact valid
+(`b64` false, the genuine value) excepted; and malformed
+headers and signature strings (a header that is an array, a
+string, a number or null, not JSON, or not valid base64url; a
+signature with no separator or two, or of the wrong type).
+Each must leave the record's propositions not established,
+without an exception.
 
 | case | construction | expected |
 |---|---|---|

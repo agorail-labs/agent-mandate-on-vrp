@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.3.2 — 9 December 2026
+
+A patch release. It fixes the protected-header validation
+in `verify_bank_signature`, which 0.3.1 performed with a
+comparison that can raise and an integer test that admits
+booleans, and it makes the checker's never-raises property
+structural: an exception anywhere inside `check_link` is
+now caught and reported, never propagated.
+
+What 0.3.1 did wrong, measured on the published release
+(every mutated header re-signed with the bank key, so the
+signature itself was valid for the header as presented):
+
+- `verify_bank_signature` raised **TypeError** when the
+  header's `crit` was 1, true, [1, "b64"] or
+  [null, "b64"] — the validation compared `sorted(crit)`,
+  which raises on a non-array and on an array of mixed
+  types. The TypeError escaped `check_link` itself,
+  although the README says the checker never raises.
+- It **accepted** a header whose `crit` was a JSON object
+  with the two expected names as keys: sorting an object
+  compares its keys, which matched the expected list.
+- It **accepted** a signing-time claim of true, false, -1
+  or 10**30 on the payment signature, and treated true and
+  false as integers anywhere: the test was
+  `isinstance(claim, int)`, which booleans pass, and no
+  range check was applied.
+
+In 0.3.2 the protected header is validated explicitly,
+before any use of its members and before the signature is
+checked, for both records: the header must be a JSON
+object in which `alg` is the string "PS256"; `kid` is the
+string for the known key; `b64` is the boolean false;
+`crit` is a JSON array of exactly two strings, "b64" and
+the signing-time claim name, each once; the signing-time
+claim is an integer that is not a boolean, not negative
+and not later than 9999-12-31T23:59:59Z; `typ`, if
+present, is the string "JOSE"; and no other member is
+present. Anything else is header-rejected, and every test
+in the validation is total over JSON values, so none of
+them can raise. And no exception escapes `check_link`: if
+one occurs anywhere inside, every proposition is not
+established with the reason `checker-error` and the
+exception's type; a meta-test asserts that this reason
+appears in no main case and no adversarial test, so any
+use of the catch-all fails the suite.
+
+199 adversarial assertions are added: for both signatures,
+each header member substituted with null, true, false, 0,
+1, -1, 1.5, 10**30, "", "x", [], [1], [null, "b64"] and {}
+— plus, for `crit`, an object with the two expected names
+as keys (170 substitutions; the one that is in fact the
+valid value, `b64` false, is asserted to behave exactly as
+the genuine header) — and the malformed-header and
+malformed-signature set. No existing case or test changes
+its result: the full 0.3.1 run output is reproduced line
+for line apart from the added assertions and the counts
+they move.
+
 ## 0.3.1 — 9 December 2026
 
 A patch release. It fixes propositions (c) and (f) being

@@ -230,11 +230,211 @@ PASS adv: payment signature removed -> (f) not established, with the reason nami
 PASS adv: payment creation time altered, old signature kept -> (f) not established, overall not established
 PASS adv: both records authenticated, payment names another consent -> (c) contradicted
 PASS adv: both records authenticated, consent authorised, times in order -> (f) established
-adversarial: 73/73 assertions passed
+PASS adv: header substitution: consent alg = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent alg = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent kid = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = false -> the valid value: state ok, correspondence established
+PASS adv: header substitution: consent b64 = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent b64 = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent crit = {"b64": true, "http://openbanking.org.uk/iat": true} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = 0 -> invalid, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = 1 -> invalid, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent http://openbanking.org.uk/iat = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: consent typ = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment alg = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment kid = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = false -> the valid value: state ok, correspondence established
+PASS adv: header substitution: payment b64 = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment b64 = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment crit = {"b64": true, "http://openbanking.org.uk/iat": true} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = 0 -> invalid, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = 1 -> invalid, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment http://openbanking.org.uk/iat = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = true -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = false -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = 0 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = 1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = -1 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = 1.5 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = 1000000000000000000000000000000 -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = "" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = "x" -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = [] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = [1] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = [null, "b64"] -> header-rejected, the record's propositions not established, overall not established
+PASS adv: header substitution: payment typ = {} -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is a JSON array -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is a string -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is a number -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is not JSON -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is not valid base64url -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is no separator -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent header is two separators -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: consent signature is an integer -> invalid from verify_bank_signature, no exception
+PASS adv: malformed signature: consent signature is an integer -> check_link: not established, no exception
+PASS adv: malformed signature: consent signature is a list -> invalid from verify_bank_signature, no exception
+PASS adv: malformed signature: consent signature is a list -> check_link: not established, no exception
+PASS adv: malformed signature: consent signature is bytes -> invalid from verify_bank_signature, no exception
+PASS adv: malformed signature: consent signature is bytes -> check_link: not established, no exception
+PASS adv: malformed signature: payment header is a JSON array -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is a string -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is a number -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is null -> header-rejected, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is not JSON -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is not valid base64url -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is no separator -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment header is two separators -> invalid, the record's propositions not established, overall not established
+PASS adv: malformed signature: payment signature is an integer -> invalid from verify_bank_signature, no exception
+PASS adv: malformed signature: payment signature is an integer -> check_link: not established, no exception
+PASS adv: malformed signature: payment signature is a list -> invalid from verify_bank_signature, no exception
+PASS adv: malformed signature: payment signature is a list -> check_link: not established, no exception
+PASS adv: malformed signature: payment signature is bytes -> invalid from verify_bank_signature, no exception
+PASS adv: malformed signature: payment signature is bytes -> check_link: not established, no exception
+PASS adv: meta: no adversarial result carries the checker-error reason
+adversarial: 272/272 assertions passed
 adversarial RESULT: all expected results asserted and matched
 PASS adversarial suite passes
 PASS no file exists under vendor/.logs
 PASS the package contains no compiled file
+PASS meta: no main-case result carries the checker-error reason
 
 case | expected | derived | a b c d e f
 1 | correspondence established | correspondence established | E E E E E E
@@ -290,5 +490,5 @@ budget (every case): single-payment feasibility is evaluated assuming no prior s
 periodic limits (every case): single-payment feasibility is evaluated assuming no prior spend; actual cumulative compliance is not established without the complete payment history
 
 31 VRP records validated against the published schemas (date-time format checking on)
-162/162 assertions passed
+163/163 assertions passed
 RESULT: all expected results asserted and matched

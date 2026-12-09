@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""agent-mandate-on-vrp 0.3.1 — an illustrative case study.
+"""agent-mandate-on-vrp 0.3.2 — an illustrative case study.
 
 Linking an agent payment mandate to a VRP consent: whether
 bank-defined supplementary data in UK Open Banking Variable
@@ -271,16 +271,64 @@ def _no_dupes(pairs):
     return obj
 
 
+# the latest signing time the header rule admits:
+# 9999-12-31T23:59:59Z
+MAX_SIGNING_TIME = 253402300799
+
+_HEADER_MEMBERS = {"alg", "typ", "kid", "b64", "crit", OB_IAT}
+
+
+def _validate_protected_header(header) -> bool:
+    """The explicit protected-header rule, applied before any
+    use of the header's members and before the signature is
+    checked. Every test is total over JSON values: no
+    operation here can raise, whatever the header contains.
+    The header must be a JSON object in which: alg is the
+    string "PS256"; kid is the string for the known key; b64
+    is the boolean false; crit is a JSON array of exactly two
+    strings, the b64 parameter name and the signing-time
+    claim name, each once; the signing-time claim is an
+    integer that is not a boolean, not negative and not
+    later than 9999-12-31T23:59:59Z; typ, if present, is the
+    string "JOSE"; and no other member is present."""
+    if not isinstance(header, dict):
+        return False
+    if not set(header) <= _HEADER_MEMBERS:
+        return False
+    if not isinstance(header.get("alg"), str) \
+            or header["alg"] != "PS256":
+        return False
+    if not isinstance(header.get("kid"), str) \
+            or header["kid"] != BANK_KID:
+        return False
+    if header.get("b64") is not False:
+        return False
+    crit = header.get("crit")
+    if not isinstance(crit, list) or len(crit) != 2 \
+            or not all(isinstance(name, str) for name in crit) \
+            or set(crit) != {"b64", OB_IAT}:
+        return False
+    signed_at = header.get(OB_IAT)
+    if not isinstance(signed_at, int) \
+            or isinstance(signed_at, bool) \
+            or signed_at < 0 or signed_at > MAX_SIGNING_TIME:
+        return False
+    if "typ" in header and (not isinstance(header["typ"], str)
+                            or header["typ"] != "JOSE"):
+        return False
+    return True
+
+
 def verify_bank_signature(body: bytes, jws, bank_pub):
     """Returns (state, header): state is 'ok', 'absent',
     'invalid' or 'header-rejected'; header is the parsed
     protected header when the signature verifies, else None.
     The protected header is decoded strictly and parsed with
     the same duplicate-key refusal as the bodies, and is
-    validated before the signature: alg PS256, the known kid,
-    b64 present and false, crit exactly the b64 parameter and
-    the profile's signing-time claim, that claim present as an
-    integer, and no unexpected header parameters."""
+    validated explicitly (see _validate_protected_header)
+    before the signature is checked: anything the rule does
+    not admit is 'header-rejected'; a signature that does
+    not verify over a header the rule admits is 'invalid'."""
     if jws is None:
         return "absent", None
     try:
@@ -291,21 +339,7 @@ def verify_bank_signature(body: bytes, jws, bank_pub):
         return "header-rejected", None
     except Exception:
         return "invalid", None
-    if not isinstance(header, dict):
-        return "header-rejected", None
-    if header.get("alg") != "PS256":
-        return "header-rejected", None
-    if header.get("kid") != BANK_KID:
-        return "header-rejected", None
-    if header.get("b64") is not False:
-        return "header-rejected", None
-    if sorted(header.get("crit") or []) != sorted(["b64", OB_IAT]):
-        return "header-rejected", None
-    if not isinstance(header.get(OB_IAT), int):
-        return "header-rejected", None
-    if set(header) - {"alg", "typ", "kid", "b64", "crit", OB_IAT}:
-        return "header-rejected", None
-    if "typ" in header and header["typ"] != "JOSE":
+    if not _validate_protected_header(header):
         return "header-rejected", None
     try:
         signature = b64u_decode_strict(sig)
@@ -578,16 +612,18 @@ class DuplicateKeyError(ValueError):
     pass
 
 
-def check_link(open_token, chain_token,
-               consent_body: bytes, consent_sig,
-               payment_body: bytes, payment_sig,
-               bank_pub_pem: str, customer_pub_jwk: str) -> dict:
-    """The one entry point. Takes only raw inputs; verifies each
+def _check_link_impl(open_token, chain_token,
+                     consent_body: bytes, consent_sig,
+                     payment_body: bytes, payment_sig,
+                     bank_pub_pem: str, customer_pub_jwk: str) -> dict:
+    """The checker implementation. check_link (below) is the
+    one entry point: it calls this and adds the never-raises
+    guarantee. Takes only raw inputs; verifies each
     signature, then parses and evaluates those exact bytes.
     Reports propositions (a)-(f) separately, each as
     "established", "contradicted" or "not established": a
     proposition is established or contradicted only on
-    authenticated evidence. Never raises."""
+    authenticated evidence."""
     out = {k: NE for k in "abcdef"}
     out.update({
         "e_note": "", "reasons": {}, "overall": NE,
@@ -965,6 +1001,48 @@ def check_link(open_token, chain_token,
                                      F_CHANGED):
         out["overall_detail"] = out["reasons"]["f"]
     return out
+
+
+# Every result check_link returns, in order. The meta-tests
+# (in the main run and in the adversarial suite) assert that
+# the checker-error reason appears in none of them.
+CHECK_LINK_RESULTS = []
+
+
+def check_link(open_token, chain_token,
+               consent_body: bytes, consent_sig,
+               payment_body: bytes, payment_sig,
+               bank_pub_pem: str, customer_pub_jwk: str) -> dict:
+    """The one entry point. Takes only raw inputs; verifies
+    each signature, then parses and evaluates those exact
+    bytes (see _check_link_impl). Never raises: if an
+    unexpected exception occurs anywhere inside, every
+    proposition is reported not established with the reason
+    "checker-error" and the exception's type."""
+    try:
+        result = _check_link_impl(
+            open_token, chain_token, consent_body, consent_sig,
+            payment_body, payment_sig, bank_pub_pem,
+            customer_pub_jwk)
+    except Exception as e:
+        result = {k: NE for k in "abcdef"}
+        result.update({
+            "e_note": "",
+            "reasons": {k: f"checker-error: {type(e).__name__}"
+                        for k in "abcdef"},
+            "overall": NE,
+            "overall_detail": "",
+            "payee": "not established: no authenticated mapping",
+            "budget": "single-payment feasibility is evaluated "
+                      "assuming no prior spend; actual cumulative "
+                      "compliance is not established without the "
+                      "complete payment history",
+            "periodic": "single-payment feasibility is evaluated "
+                        "assuming no prior spend; actual cumulative "
+                        "compliance is not established without "
+                        "the complete payment history"})
+    CHECK_LINK_RESULTS.append(result)
+    return result
 
 
 # ---------------------------------------------------------------- fixtures
@@ -1986,6 +2064,13 @@ def main():
     compiled = [str(p) for p in ROOT.rglob("*")
                 if p.suffix == ".pyc" or p.name == "__pycache__"]
     check("the package contains no compiled file", not compiled)
+
+    # ---- Meta-test: the checker-error catch-all in check_link
+    # must never have fired, in any main case above.
+    check("meta: no main-case result carries the checker-error "
+          "reason",
+          not any("checker-error" in str(r.get("reasons", {}))
+                  for r in CHECK_LINK_RESULTS))
 
     # ---- summary
     print()

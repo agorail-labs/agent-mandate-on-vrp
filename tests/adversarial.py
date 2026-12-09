@@ -726,6 +726,189 @@ def main():
           r["f"] == sim.EST
           and r["overall"] == "correspondence established")
 
+    # A68 onwards: protected-header validation (0.3.2). For
+    # the consent signature and for the payment signature in
+    # turn, each member of the genuine header is replaced in
+    # turn by each value in SUBSTITUTIONS — and, for crit,
+    # also by an object with the two expected names as keys —
+    # keeping the genuine signature part, so a substituted
+    # header the rule admits fails the signature check
+    # instead. 85 substitutions per signature, 170 in total.
+    # Expected each time: no exception; the signature state
+    # as labelled ("header-rejected": the validation rejects
+    # the header before the signature is checked; "invalid":
+    # the substituted signing-time claim 0 or 1 satisfies the
+    # header rule but is not the value that was signed, so
+    # the signature does not verify); every proposition that
+    # reads that record is not established; the overall
+    # result is not established.
+    #
+    # EXCLUDED substitution, listed explicitly: b64 = false,
+    # once per signature. It is in fact the valid value —
+    # identical to the genuine header of the case above
+    # (both genuine headers carry alg "PS256", kid
+    # sim.BANK_KID, b64 false, crit ["b64", sim.OB_IAT], the
+    # signing-time claim an epoch integer and typ "JOSE") —
+    # so it reproduces the genuine header exactly, and for
+    # it the expectation is instead state "ok" and the
+    # unmodified result, correspondence established. No
+    # other substituted value equals its genuine value.
+    import json as _json
+
+    SUBSTITUTIONS = [None, True, False, 0, 1, -1, 1.5,
+                     10 ** 30, "", "x", [], [1], [None, "b64"],
+                     {}]
+    MEMBERS = ["alg", "kid", "b64", "crit", sim.OB_IAT, "typ"]
+    READS = {"consent": "bcef", "payment": "cdef"}
+
+    def genuine_header(rec):
+        head = rec["signature"].split("..")[0]
+        return _json.loads(sim.b64u_decode(head))
+
+    def with_header(rec, header):
+        return (sim.b64u(sim.canonical(header)) + ".."
+                + rec["signature"].split("..")[1])
+
+    for which, base_rec in (("consent", consent),
+                            ("payment", payment)):
+        genuine = genuine_header(base_rec)
+        for member in MEMBERS:
+            values = list(SUBSTITUTIONS)
+            if member == "crit":
+                values.append({"b64": True, sim.OB_IAT: True})
+            for value in values:
+                header = dict(genuine)
+                header[member] = value
+                jws = with_header(base_rec, header)
+                label = (f"header substitution: {which} "
+                         f"{member} = {_json.dumps(value)}")
+                try:
+                    state = sim.verify_bank_signature(
+                        base_rec["body_bytes"], jws,
+                        bank.public_key())[0]
+                    if which == "consent":
+                        r = run(crec={
+                            "body_bytes": base_rec["body_bytes"],
+                            "signature": jws})
+                    else:
+                        r = run(prec={
+                            "body_bytes": base_rec["body_bytes"],
+                            "signature": jws})
+                except Exception:
+                    check(label + " -> no exception", False)
+                    continue
+                if member == "b64" and value is False:
+                    check(label + " -> the valid value: state "
+                          "ok, correspondence established",
+                          state == "ok"
+                          and r["overall"]
+                          == "correspondence established")
+                    continue
+                expected_state = (
+                    "invalid" if member == sim.OB_IAT
+                    and type(value) is int and value in (0, 1)
+                    else "header-rejected")
+                check(label + f" -> {expected_state}, the "
+                      "record's propositions not established, "
+                      "overall not established",
+                      state == expected_state
+                      and all(r[k] == sim.NE
+                              for k in READS[which])
+                      and r["overall"] == sim.NE)
+
+    # Malformed headers and signature strings (0.3.2). For
+    # each signature in turn: a protected header that is a
+    # JSON array, a string, a number and null; one that is
+    # not JSON; one that is not valid base64url; a signature
+    # string with no separator and with two separators; and
+    # a signature that is an integer, a list and bytes.
+    # Eleven malformed items per signature, 22 in total.
+    # Expected each time: no exception; the state as
+    # labelled; every proposition that reads that record not
+    # established; the overall result not established. (A
+    # signature of the wrong type is answered "invalid" by
+    # verify_bank_signature directly; through check_link the
+    # input gate answers, with every proposition not
+    # established.)
+    for which, base_rec in (("consent", consent),
+                            ("payment", payment)):
+        body = base_rec["body_bytes"]
+        sig_part = base_rec["signature"].split("..")[1]
+
+        def run_with(jws, which=which, body=body):
+            rec = {"body_bytes": body, "signature": jws}
+            if which == "consent":
+                return run(crec=rec)
+            return run(prec=rec)
+
+        malformed = [
+            ("a JSON array",
+             sim.b64u(sim.canonical(["b64", sim.OB_IAT]))
+             + ".." + sig_part, "header-rejected"),
+            ("a string", sim.b64u(sim.canonical("x"))
+             + ".." + sig_part, "header-rejected"),
+            ("a number", sim.b64u(b"123") + ".." + sig_part,
+             "header-rejected"),
+            ("null", sim.b64u(b"null") + ".." + sig_part,
+             "header-rejected"),
+            ("not JSON",
+             sim.b64u(b"not json") + ".." + sig_part,
+             "invalid"),
+            ("not valid base64url", "###" + ".." + sig_part,
+             "invalid"),
+            ("no separator",
+             base_rec["signature"].split("..")[0], "invalid"),
+            ("two separators",
+             base_rec["signature"] + "..x", "invalid"),
+        ]
+        for name, jws, expected_state in malformed:
+            label = (f"malformed signature: {which} header "
+                     f"is {name}")
+            try:
+                state = sim.verify_bank_signature(
+                    body, jws, bank.public_key())[0]
+                r = run_with(jws)
+                ok = state == expected_state \
+                    and all(r[k] == sim.NE
+                            for k in READS[which]) \
+                    and r["overall"] == sim.NE
+            except Exception:
+                ok = False
+            check(label + f" -> {expected_state}, the "
+                  "record's propositions not established, "
+                  "overall not established", ok)
+
+        for name, bad_sig in (("an integer", 123),
+                              ("a list", ["x"]),
+                              ("bytes", b"x..y")):
+            label = (f"malformed signature: {which} "
+                     f"signature is {name}")
+            try:
+                state = sim.verify_bank_signature(
+                    body, bad_sig, bank.public_key())[0]
+                ok_state = state == "invalid"
+            except Exception:
+                ok_state = False
+            check(label + " -> invalid from "
+                  "verify_bank_signature, no exception",
+                  ok_state)
+            try:
+                r = run_with(bad_sig)
+                ok = all(r[k] == sim.NE for k in "abcdef") \
+                    and r["overall"] == sim.NE
+            except Exception:
+                ok = False
+            check(label + " -> check_link: not established, "
+                  "no exception", ok)
+
+    # Meta-test (0.3.2): the checker-error catch-all in
+    # check_link must never have fired, in any adversarial
+    # test above.
+    check("meta: no adversarial result carries the "
+          "checker-error reason",
+          not any("checker-error" in str(r.get("reasons", {}))
+                  for r in sim.CHECK_LINK_RESULTS))
+
     failed = [label for label, ok in RESULTS if not ok]
     print(f"adversarial: {len(RESULTS) - len(failed)}/"
           f"{len(RESULTS)} assertions passed")
