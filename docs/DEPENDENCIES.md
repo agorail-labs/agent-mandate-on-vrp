@@ -13,9 +13,10 @@ are verified (the states are recorded as
 `invalid` or `header-rejected`), both bodies are parsed with
 a parser that refuses duplicate keys, and both bodies are
 validated against the published schema. A parse or schema
-failure returns at once with every proposition not
-established, so no proposition is ever evaluated on an
-unparseable or schema-invalid body. What the gates do not
+failure returns at once with propositions (b) to (f) not
+established; (a), which reads no bank record, is still
+reported, so no proposition that reads a record is ever
+evaluated on an unparseable or schema-invalid body. What the gates do not
 do is require either signature to be `ok`: which
 propositions may still be evaluated on a record whose
 signature failed is decided proposition by proposition,
