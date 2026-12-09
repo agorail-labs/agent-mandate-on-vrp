@@ -587,6 +587,145 @@ def main():
           and r["reasons"].get("consent-signature")
           == "header-rejected")
 
+    # A48-A65: authentication guards (0.3.1). For every
+    # proposition and every record it depends on (see
+    # docs/DEPENDENCIES.md), from the valid case above: the
+    # record's signature removed, and the record's body
+    # altered in a field the proposition reads with the old
+    # signature kept. Expected each time: that proposition is
+    # not established and the overall result is not
+    # established.
+    def unsigned(rec):
+        return {"body_bytes": rec["body_bytes"], "signature": None}
+
+    def altered_old_sig(rec, mutate):
+        body = copy.deepcopy(rec["body"])
+        mutate(body)
+        return {"body_bytes": sim.canonical(body),
+                "signature": rec["signature"]}
+
+    OTHER_ACCT = {"SchemeName": "UK.OBIE.SortCodeAccountNumber",
+                  "Identification": "65432187654321",
+                  "Name": "Someone Else"}
+
+    # (b) depends on the consent record
+    r = run(crec=unsigned(consent))
+    check("consent signature removed -> (b) not established, "
+          "overall not established",
+          r["b"] == sim.NE and r["overall"] == sim.NE)
+    r = run(crec=altered_old_sig(
+        consent,
+        lambda b: b["Data"]["ControlParameters"]
+        ["SupplementaryData"]["AgentMandate"]
+        .update(Digest="0" * 64)))
+    check("consent link digest altered, old signature kept -> "
+          "(b) not established, overall not established",
+          r["b"] == sim.NE and r["overall"] == sim.NE)
+
+    # (c) depends on the consent record and the payment record
+    r = run(crec=unsigned(consent))
+    check("consent signature removed -> (c) not established, "
+          "with the reason naming the consent record, overall "
+          "not established",
+          r["c"] == sim.NE and r["overall"] == sim.NE
+          and r["reasons"].get("c") == "consent-signature-absent")
+    r = run(crec=altered_old_sig(
+        consent, lambda b: b["Data"].update(ConsentId="consent-999")))
+    check("consent identifier altered, old signature kept -> "
+          "(c) not established, overall not established",
+          r["c"] == sim.NE and r["overall"] == sim.NE)
+    r = run(prec=unsigned(payment))
+    check("payment signature removed -> (c) not established, "
+          "overall not established",
+          r["c"] == sim.NE and r["overall"] == sim.NE)
+    r = run(prec=altered_old_sig(
+        payment, lambda b: b["Data"].update(ConsentId="consent-999")))
+    check("payment consent identifier altered, old signature "
+          "kept -> (c) not established, overall not established",
+          r["c"] == sim.NE and r["overall"] == sim.NE)
+
+    # (d) depends on the payment record
+    r = run(prec=unsigned(payment))
+    check("payment signature removed -> (d) not established, "
+          "overall not established",
+          r["d"] == sim.NE and r["overall"] == sim.NE)
+    r = run(prec=altered_old_sig(
+        payment,
+        lambda b: b["Data"]["Instruction"]["InstructedAmount"]
+        .update(Amount="75.00")))
+    check("payment amount altered, old signature kept -> (d) "
+          "not established, overall not established",
+          r["d"] == sim.NE and r["overall"] == sim.NE)
+
+    # (e) depends on the consent record and the payment record
+    r = run(crec=unsigned(consent))
+    check("consent signature removed -> (e) not established, "
+          "overall not established",
+          r["e"] == sim.NE and r["overall"] == sim.NE)
+    r = run(crec=altered_old_sig(
+        consent,
+        lambda b: b["Data"]["Initiation"]
+        .update(CreditorAccount=OTHER_ACCT)))
+    check("consent Initiation creditor altered, old signature "
+          "kept -> (e) not established, overall not established",
+          r["e"] == sim.NE and r["overall"] == sim.NE)
+    r = run(prec=unsigned(payment))
+    check("payment signature removed -> (e) not established, "
+          "overall not established",
+          r["e"] == sim.NE and r["overall"] == sim.NE)
+    r = run(prec=altered_old_sig(
+        payment,
+        lambda b: b["Data"]["Instruction"]
+        .update(CreditorAccount=OTHER_ACCT)))
+    check("payment Instruction creditor altered, old "
+          "signature kept -> (e) not established, overall not "
+          "established",
+          r["e"] == sim.NE and r["overall"] == sim.NE)
+
+    # (f) depends on the consent record and the payment record
+    r = run(crec=unsigned(consent))
+    check("consent signature removed -> (f) not established, "
+          "overall not established",
+          r["f"] == sim.NE and r["overall"] == sim.NE)
+    r = run(crec=altered_old_sig(
+        consent, lambda b: b["Data"].update(Status="CANC")))
+    check("consent status altered, old signature kept -> (f) "
+          "not established, overall not established",
+          r["f"] == sim.NE and r["overall"] == sim.NE)
+    r = run(prec=unsigned(payment))
+    check("payment signature removed -> (f) not established, "
+          "with the reason naming the payment record, overall "
+          "not established",
+          r["f"] == sim.NE and r["overall"] == sim.NE
+          and r["reasons"].get("f") == "payment-signature-absent")
+    r = run(prec=altered_old_sig(
+        payment,
+        lambda b: b["Data"].update(
+            CreationDateTime="2026-12-07T10:06:00Z")))
+    check("payment creation time altered, old signature kept "
+          "-> (f) not established, overall not established",
+          r["f"] == sim.NE and r["overall"] == sim.NE)
+
+    # A66: both records authenticated and naming different
+    # consents -> (c) contradicted
+    rec = signed_variant(
+        payment["body"],
+        lambda b: b["Data"].update(ConsentId="consent-999"))
+    r = run(prec=rec)
+    check("both records authenticated, payment names another "
+          "consent -> (c) contradicted",
+          r["c"] == sim.CON
+          and r["reasons"].get("c")
+          == "payment-names-another-consent")
+
+    # A67: both records authenticated, consent authorised,
+    # times in order -> (f) established
+    r = run()
+    check("both records authenticated, consent authorised, "
+          "times in order -> (f) established",
+          r["f"] == sim.EST
+          and r["overall"] == "correspondence established")
+
     failed = [label for label, ok in RESULTS if not ok]
     print(f"adversarial: {len(RESULTS) - len(failed)}/"
           f"{len(RESULTS)} assertions passed")

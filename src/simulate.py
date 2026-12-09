@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""agent-mandate-on-vrp 0.3.0 — an illustrative case study.
+"""agent-mandate-on-vrp 0.3.1 — an illustrative case study.
 
 Linking an agent payment mandate to a VRP consent: whether
 bank-defined supplementary data in UK Open Banking Variable
@@ -644,12 +644,16 @@ def check_link(open_token, chain_token,
     # runs — is not established.
     payloads = None
     sdk_violations = None
+    open_verified = False
+    chain_verified = False
     try:
         MC.verify(open_token, customer_pub,
                   payload_type=OpenPaymentMandate)
+        open_verified = True
         payloads = MC.verify(
             chain_token, key_or_provider=lambda _t: customer_pub,
             expected_aud=CHECK_AUD, expected_nonce=CHECK_NONCE)
+        chain_verified = True
         sdk_violations = PaymentMandateChain.parse(payloads).verify(
             mandate_context=MandateContext())
         out["sdk_violations"] = sdk_violations
@@ -691,9 +695,14 @@ def check_link(open_token, chain_token,
     payment_status = payment["Data"].get("Status")
 
     # (b) consent commitment: the bank's signature verifies and
-    # the consent commits to this open mandate (link + digest)
+    # the consent commits to this open mandate (link + digest).
+    # The identity digest is taken over the open mandate token
+    # as presented, so the mandate must have verified (under
+    # (a)) before the comparison is made.
     if consent_sig_state != "ok":
         out["reasons"]["b"] = f"signature-{consent_sig_state}"
+    elif not open_verified:
+        out["reasons"]["b"] = "mandate-not-verified"
     else:
         supp = consent["Data"]["ControlParameters"].get(
             "SupplementaryData")
@@ -708,9 +717,18 @@ def check_link(open_token, chain_token,
         else:
             out["b"] = EST
 
-    # (c) payment commitment
+    # (c) payment commitment. Both records must be
+    # authenticated before either is read: the consent's
+    # identifier is compared against the payment's, and the
+    # chain digest is taken over the chain token as presented,
+    # so the chain must have verified (under (a)) as well.
     if payment_sig_state != "ok":
         out["reasons"]["c"] = f"signature-{payment_sig_state}"
+    elif consent_sig_state != "ok":
+        out["reasons"]["c"] = \
+            f"consent-signature-{consent_sig_state}"
+    elif not chain_verified:
+        out["reasons"]["c"] = "chain-not-verified"
     elif payment["Data"].get("ConsentId") != consent["Data"].get(
             "ConsentId"):
         out["c"] = CON
@@ -890,9 +908,15 @@ def check_link(open_token, chain_token,
             out["e"] = EST
 
     # (f) the consent was authorised when the payment was made —
-    # from the authenticated consent record and its signing time
+    # from the authenticated consent record and its signing
+    # time. The payment's creation time is read from the
+    # payment record, so that record must be authenticated
+    # too before the comparison is made.
     if consent_sig_state != "ok" or consent_header is None:
         out["reasons"]["f"] = f"signature-{consent_sig_state}"
+    elif payment_sig_state != "ok":
+        out["reasons"]["f"] = \
+            f"payment-signature-{payment_sig_state}"
     else:
         try:
             signed_at = datetime.fromtimestamp(
@@ -1145,9 +1169,9 @@ def main():
 
     # ---- Case 11: consent signature invalid, payment signature valid
     r = run_checker(user_pub, bank, narrow, chain1, altered, payment1)
-    check("case 11: not established overall; (c) and (d) "
-          "established, (b), (e) and (f) not established",
-          r["overall"] == NE and r["b"] == NE and r["c"] == EST
+    check("case 11: not established overall; (d) established, "
+          "(b), (c), (e) and (f) not established",
+          r["overall"] == NE and r["b"] == NE and r["c"] == NE
           and r["d"] == EST and r["e"] == NE and r["f"] == NE)
     table.append(("11", "not established", r))
 

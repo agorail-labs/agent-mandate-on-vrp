@@ -24,7 +24,7 @@ PASS valid against OBDomesticVRPResponse: case 9 payment
 PASS case 9: contradicted (d: bank-recorded amount differs)
 PASS valid against OBDomesticVRPResponse: case 10 payment
 PASS case 10: contradicted (d: currency differs)
-PASS case 11: not established overall; (c) and (d) established, (b), (e) and (f) not established
+PASS case 11: not established overall; (d) established, (b), (c), (e) and (f) not established
 PASS valid against OBDomesticVRPConsentResponse: case 12 consent
 PASS case 12: not established (b: no link element)
 PASS case 13: the presentation differs from the issued token
@@ -212,7 +212,25 @@ PASS adv: the same instant with an offset -> correspondence established
 PASS adv: non-GBP pair -> not established: outside the example's scope
 PASS adv: zero amount -> not established
 PASS adv: duplicate key in the protected header -> header-rejected, not established
-adversarial: 55/55 assertions passed
+PASS adv: consent signature removed -> (b) not established, overall not established
+PASS adv: consent link digest altered, old signature kept -> (b) not established, overall not established
+PASS adv: consent signature removed -> (c) not established, with the reason naming the consent record, overall not established
+PASS adv: consent identifier altered, old signature kept -> (c) not established, overall not established
+PASS adv: payment signature removed -> (c) not established, overall not established
+PASS adv: payment consent identifier altered, old signature kept -> (c) not established, overall not established
+PASS adv: payment signature removed -> (d) not established, overall not established
+PASS adv: payment amount altered, old signature kept -> (d) not established, overall not established
+PASS adv: consent signature removed -> (e) not established, overall not established
+PASS adv: consent Initiation creditor altered, old signature kept -> (e) not established, overall not established
+PASS adv: payment signature removed -> (e) not established, overall not established
+PASS adv: payment Instruction creditor altered, old signature kept -> (e) not established, overall not established
+PASS adv: consent signature removed -> (f) not established, overall not established
+PASS adv: consent status altered, old signature kept -> (f) not established, overall not established
+PASS adv: payment signature removed -> (f) not established, with the reason naming the payment record, overall not established
+PASS adv: payment creation time altered, old signature kept -> (f) not established, overall not established
+PASS adv: both records authenticated, payment names another consent -> (c) contradicted
+PASS adv: both records authenticated, consent authorised, times in order -> (f) established
+adversarial: 73/73 assertions passed
 adversarial RESULT: all expected results asserted and matched
 PASS adversarial suite passes
 PASS no file exists under vendor/.logs
@@ -222,20 +240,20 @@ case | expected | derived | a b c d e f
 1 | correspondence established | correspondence established | E E E E E E
 2 | not distinguished | (construction) | -
 3 | contradicted | contradicted | C C E E E E
-4 | not established | not established | E N E E N N
-5 | not established | not established | E N E E N N
+4 | not established | not established | E N N E N N
+5 | not established | not established | E N N E N N
 6 | rejected | (construction) | -
 7 | contradicted | contradicted | C E E E E E
 8 | contradicted | contradicted | E E E C E E
 9 | contradicted | contradicted | E E E C E E
 10 | contradicted | contradicted | E E E C C E
-11 | not established | not established | E N E E N N
+11 | not established | not established | E N N E N N
 12 | not established | not established | E N E E E E
 13 | correspondence established (same mandate) | correspondence established | E E E E E E
 14 | contradicted | contradicted | C C E E E E
 15 | contradicted | contradicted | E E E C E N
 16 | rejected (no exception) | (construction) | -
-17 | not established (header rejected) | not established | E N E E N N
+17 | not established (header rejected) | not established | E N N E N N
 18 | contradicted (recorded rejected) | contradicted | E E E C E E
 19 | not established (unknown status) | not established | E N N N N N
 20 | not established (ambiguous record) | not established | E N N N N N
@@ -265,7 +283,7 @@ case | expected | derived | a b c d e f
 44 | correspondence established (offset) | correspondence established | E E E E E E
 45 | not established ((d): non-GBP pair) | not established | E E E N E E
 46 | not established ((d): zero amount) | not established | E E E N E E
-47 | not established (duplicate header key) | not established | E N E E N N
+47 | not established (duplicate header key) | not established | E N N E N N
 
 payee correspondence (every case): not established: no authenticated mapping
 budget (every case): single-payment feasibility is evaluated assuming no prior spend; actual cumulative compliance is not established without the complete payment history

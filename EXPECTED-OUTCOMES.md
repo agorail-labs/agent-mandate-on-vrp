@@ -737,3 +737,77 @@ in the allowed-payee list, (d) is **not established**, "the
 payee constraint is not disclosed". New main case 42 on
 exactly that chain: (a) established, (d) not established,
 overall not established.
+
+## Addendum for version 0.3.1 — written first
+
+A patch release. The dependency analysis behind it is in
+docs/DEPENDENCIES.md, derived from the checker code: for each
+proposition, which of the four inputs it reads, and which of
+those reads 0.3.0 used without requiring that input's
+authentication. Four unguarded reads were found:
+
+- (c) read the consent record's `Data.ConsentId` without
+  requiring the consent signature to verify.
+- (c) took the chain digest over the chain token as presented
+  without requiring the chain to have verified.
+- (f) read the payment record's `Data.CreationDateTime`
+  without requiring the payment signature to verify.
+- (b) took the mandate identity over the open mandate token
+  as presented without requiring the open mandate to have
+  verified.
+
+Measured on 0.3.0, from the valid case 1 (probe run before
+this addendum): consent signature removed left (c)
+established; consent identifier altered with the old
+signature kept reported (c) contradicted and the overall
+result contradicted; payment signature removed, or payment
+creation time altered with the old signature kept, left (f)
+established. Each contradicts the stated rule that a
+proposition is established or contradicted only on
+authenticated evidence.
+
+Expected in 0.3.1: (c) and (f) each require a valid signature
+on both the consent record and the payment record before
+they can be established or contradicted; otherwise not
+established, with a reason naming the record that failed
+(`consent-signature-<state>` / `payment-signature-<state>`).
+The same guard is applied to the two token reads: (b)
+requires the open mandate to have verified
+(`mandate-not-verified`), and (c) requires the chain to have
+verified (`chain-not-verified`, the reason (d) already uses).
+
+Expected changes to existing cases — proposition outcomes
+only; no existing case's overall result changes:
+
+- Main case 11 (consent signature invalid, payment signature
+  valid): (c) established → not established. The consent's
+  identifier may no longer be read on an unauthenticated
+  consent. (b), (e), (f) already not established; (d) stays
+  established; overall stays not established. The case-11
+  assertion in the program is updated to this expectation.
+- Main cases 4, 5, 17 and 47 (consent body altered after
+  signing; signature not kept; header rejected; duplicate
+  header key): (c) established → not established, same
+  reason. Overall stays not established in each.
+- Adversarial A8 and A9 (the same two consent constructions):
+  (c) established → not established; overall unchanged.
+- Adversarial A15 (chain made by a key the mandate does not
+  name): (c) established → not established, because the
+  chain does not verify. Overall stays not established.
+- No other existing case changes any proposition outcome.
+  In particular the field-sensitivity mutations are
+  re-signed, so their outcomes are unchanged, and no case
+  has (f) established or contradicted on an unauthenticated
+  payment record, or (b) on an unverified open mandate.
+
+New adversarial tests, each asserted, from the valid case 1
+fixtures: for every proposition and every record it depends
+on — (b): consent; (c): consent and payment; (d): payment;
+(e): consent and payment; (f): consent and payment — the
+record's signature removed, and the record's body altered in
+a field the proposition reads with the old signature kept.
+Expected each time: that proposition is not established and
+the overall result is not established. Plus, by name: both
+records authenticated and naming different consents → (c)
+contradicted; both records authenticated, consent
+authorised, times in order → (f) established.

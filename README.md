@@ -11,7 +11,7 @@ interoperability profile, propose changes to either standard,
 establish regulatory compliance, or demonstrate support by any
 deployed bank.
 
-Version 0.3.0, 8 December 2026. Arjun Garg.
+Version 0.3.1, 9 December 2026. Arjun Garg.
 
 **What the overall result means.** The checker shows that the
 presented artifacts correspond to one another. It does not show
@@ -50,9 +50,14 @@ is not established.
   established.
 - **(b) Consent commitment:** the bank's signature on the consent
   verifies, and the consent commits to this open mandate.
-- **(c) Payment commitment:** the bank's signature on the payment
-  verifies, the payment names that consent, and it commits to
-  this chain presentation.
+- **(c) Payment commitment:** the bank's signatures on both
+  the payment and the consent verify — the payment names the
+  consent by an identifier read from the consent record, so
+  neither record is read unauthenticated — the chain has
+  verified, the payment names that consent, and it commits to
+  this chain presentation. If either record's signature does
+  not verify, (c) is not established, with a reason naming
+  the record that failed.
 - **(d) Payment correspondence:** the bank-recorded amount and
   currency equal the closed mandate's; the bank's payment
   creation time, taken as the reference event, falls inside the
@@ -106,7 +111,13 @@ is not established.
   `docs/FIELD-SENSITIVITY.md` and tested by the run.
 - **(f) The consent was authorised when the payment was made:**
   from the authenticated consent record and the time its
-  signature was made. If the consent response was signed
+  signature was made. The payment's creation time is read
+  from the payment record, so the bank's signature on the
+  payment must verify too: both records must be
+  authenticated before (f) can be established or
+  contradicted, and if either record's signature does not
+  verify, (f) is not established, with a reason naming the
+  record that failed. If the consent response was signed
   earlier than the payment's creation time, (f) is not
   established, "the consent record predates the payment". If
   the consent's StatusUpdateDateTime is earlier than its
@@ -256,7 +267,7 @@ any mismatch. Cases 1–8 are the original set, corrected to this
 checker; 9–17 were added at review; 18–23 in 0.2.1; 24–27 in
 0.2.2; 28–33 in 0.2.3; 34–36 in 0.2.4; 37–41 in 0.2.5; 42–47 in
 0.3.0. The main command also runs an adversarial suite
-(`tests/adversarial.py`, 55 further assertions) covering the
+(`tests/adversarial.py`, 73 further assertions) covering the
 same ground from independently built fixtures, including amount
 spellings ("40", "40.0", "40.000" correspondence established;
 "40.001" contradicted), a chain made by a key the mandate does
@@ -264,7 +275,11 @@ not name (not established, since 0.3.0), an old authorised
 consent snapshot, the payee withheld from the chain, a
 different bank public key, and headers claiming `alg: none`,
 carrying an extra critical parameter, or carrying a duplicate
-key.
+key. The 0.3.1 additions assert the authentication guards
+(docs/DEPENDENCIES.md): for every proposition, each record it
+depends on with its signature removed, or its body altered in
+a field the proposition reads with the old signature kept,
+leaves that proposition not established.
 
 | case | construction | expected |
 |---|---|---|
@@ -278,7 +293,7 @@ key.
 | 8 | the closed mandate itself exceeds the open mandate | contradicted |
 | 9 | closed mandate valid; the bank records a different amount | contradicted |
 | 10 | mandate in GBP; the bank records the payment in EUR | contradicted |
-| 11 | consent signature invalid, payment signature valid | not established ((c) and (d) established) |
+| 11 | consent signature invalid, payment signature valid | not established ((d) established) |
 | 12 | valid chain; the consent carries no commitment | not established |
 | 13 | the same issued mandate in a different valid presentation (merchant disclosure withheld) | same mandate; correspondence established |
 | 14 | a newly issued mandate with identical terms | a different mandate; contradicted |
@@ -344,6 +359,9 @@ the output of a verified run.
 - `docs/FIELD-SENSITIVITY.md` — every leaf field of the case-1
   consent and payment bodies: whether changing it alone changes
   the overall result, and why; the run tests every row.
+- `docs/DEPENDENCIES.md` — for each proposition, which of the
+  four inputs it reads, and which reads are gated on that
+  input's authentication (derived from the checker code).
 - `tests/adversarial.py` — the adversarial suite, run by the
   main command.
 - `spec/` — the publisher's VRP OpenAPI file at the pinned
@@ -355,6 +373,8 @@ the output of a verified run.
   every statement about the standard or the SDK, with document,
   version, section, address and the quoted sentence.
 - `EXPECTED-OUTCOMES.md` — the cases and findings, written first.
+- `CHANGELOG.md` — what each release changed, and what 0.3.0
+  did wrong.
 - `THIRD-PARTY-NOTICES.md` — licences of the bundled material.
 
 ## Licence
